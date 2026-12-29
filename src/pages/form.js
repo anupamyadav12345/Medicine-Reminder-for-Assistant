@@ -1,0 +1,135 @@
+// Adds or edits a caregiver-entered schedule with one or more reminder times.
+import {
+  findMedicine,
+  saveMedicineSchedule,
+  hasDuplicateName
+} from "../services/medicines.js";
+import { today, esc } from "../utils.js";
+
+const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function renderTimeRow(reminderTime, canRemove) {
+  const beforeFoodSelected = reminderTime.food === "Before food" ? "selected" : "";
+  const afterFoodSelected = reminderTime.food === "After food" ? "selected" : "";
+  const unspecifiedSelected = reminderTime.food === "Not specified" ? "selected" : "";
+
+  return '<div class="time-row">' +
+    '<label>Reminder time<input name="time" type="time" value="' +
+    esc(reminderTime.time) + '" required></label>' +
+    '<label>Food timing<select name="food">' +
+    '<option value="Before food" ' + beforeFoodSelected + '>Before food</option>' +
+    '<option value="After food" ' + afterFoodSelected + '>After food</option>' +
+    '<option value="Not specified" ' + unspecifiedSelected + '>Not specified</option>' +
+    '</select></label>' +
+    (canRemove ? '<button type="button" class="remove-time" aria-label="Remove this time">×</button>' : "") +
+    '</div>';
+}
+
+function renderWeekdayChoices(selectedDays) {
+  return weekdayLabels.map((weekdayLabel, weekdayNumber) =>
+    '<label><input type="checkbox" name="day" value="' + weekdayNumber + '" ' +
+    (selectedDays.includes(weekdayNumber) ? "checked" : "") + '>' +
+    weekdayLabel + '</label>'
+  ).join("");
+}
+
+export function render(routeParameters) {
+  const medicineId = routeParameters.get("id") || "";
+  const medicineToEdit = medicineId ? findMedicine(medicineId) : null;
+  const schedule = medicineToEdit || {
+    name: "",
+    times: [{ time: "08:00", food: "Not specified" }],
+    days: [0, 1, 2, 3, 4, 5, 6],
+    start: today(),
+    end: ""
+  };
+
+  const timeRows = schedule.times.map((reminderTime, rowIndex) =>
+    renderTimeRow(reminderTime, rowIndex > 0)
+  ).join("");
+
+  return '<div class="heading"><div><small>CAREGIVER SETUP</small>' +
+    '<h1>' + (medicineToEdit ? "Edit schedule" : "Add medicine") + '</h1>' +
+    '<p>Enter the schedule from a trusted source.</p></div></div>' +
+    '<form id="medicine-form" class="panel form">' +
+    '<label>Medicine name<input name="name" maxlength="80" value="' +
+    esc(schedule.name) + '" required></label>' +
+    '<div class="grid">' +
+    '<label>Schedule starts<input type="date" name="start" value="' +
+    (schedule.start || today()) + '" required></label>' +
+    '<label>Schedule ends (optional)<input type="date" name="end" value="' +
+    (schedule.end || "") + '"></label></div>' +
+    '<fieldset><legend>Reminder times</legend>' +
+    '<div id="reminder-time-rows">' + timeRows + '</div>' +
+    '<button type="button" class="link-button" id="add-reminder-time">＋ Add another time</button>' +
+    '</fieldset>' +
+    '<fieldset><legend>Days of the week</legend><div class="days">' +
+    renderWeekdayChoices(schedule.days) + '</div></fieldset>' +
+    '<p class="notice">This app does not recommend medicines or doses. Ask your doctor or pharmacist about changes.</p>' +
+    '<p id="form-error" class="error" aria-live="polite"></p>' +
+    '<div class="actions"><a class="button" href="#/medicines">Cancel</a>' +
+    '<button type="submit" class="button primary">Save schedule</button></div></form>';
+}
+
+export function bind(rootElement, routeParameters) {
+  const timeRowsContainer = rootElement.querySelector("#reminder-time-rows");
+  const formElement = rootElement.querySelector("#medicine-form");
+
+  function bindRemoveButtons() {
+    timeRowsContainer.querySelectorAll(".remove-time").forEach(removeButton => {
+      removeButton.onclick = () => removeButton.closest(".time-row").remove();
+    });
+  }
+
+  rootElement.querySelector("#add-reminder-time").onclick = () => {
+    const newReminderTime = renderTimeRow(
+      { time: "19:00", food: "Not specified" },
+      true
+    );
+    timeRowsContainer.insertAdjacentHTML("beforeend", newReminderTime);
+    bindRemoveButtons();
+  };
+
+  bindRemoveButtons();
+
+  formElement.onsubmit = event => {
+    event.preventDefault();
+
+    const medicineName = formElement.elements.name.value.trim();
+    const medicineId = routeParameters.get("id") || "";
+    const endDate = formElement.elements.end.value;
+    const startDate = formElement.elements.start.value;
+    const errorMessage = rootElement.querySelector("#form-error");
+
+    if (hasDuplicateName(medicineName, medicineId)) {
+      const shouldContinue = confirm(
+        "A schedule with this medicine name already exists. Review it carefully with a doctor or pharmacist. Save another schedule?"
+      );
+      if (!shouldContinue) return;
+    }
+
+    if (endDate && endDate < startDate) {
+      errorMessage.textContent = "The end date must be on or after the start date.";
+      return;
+    }
+
+    const reminderTimes = [...timeRowsContainer.querySelectorAll(".time-row")].map(timeRow => ({
+      time: timeRow.querySelector('[name="time"]').value,
+      food: timeRow.querySelector('[name="food"]').value
+    }));
+    const selectedWeekdays = [...formElement.querySelectorAll('[name="day"]:checked')]
+      .map(dayCheckbox => Number(dayCheckbox.value));
+
+    const scheduleInput = {
+      name: medicineName,
+      start: startDate,
+      end: endDate,
+      times: reminderTimes,
+      days: selectedWeekdays
+    };
+
+    const saveResult = saveMedicineSchedule(scheduleInput, medicineId);
+    if (saveResult.ok) location.hash = "#/medicines";
+    else errorMessage.textContent = saveResult.message;
+  };
+}
