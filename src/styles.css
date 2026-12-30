@@ -32,6 +32,7 @@ button, input, select, textarea   {
 }
 .shell   {
    min-height: 100vh;
+   min-height: 100svh;
    display: grid;
    grid-template-columns: 230px 1fr;
 }
@@ -39,6 +40,7 @@ button, input, select, textarea   {
    position: sticky;
    top: 0;
    height: 100vh;
+   height: 100svh;
    padding: 24px 16px;
    background: #191d20;
    border-right: 1px solid var(--line);
@@ -283,13 +285,18 @@ footer   {
 @media (max-width: 720px)   {
   .shell   {
      display: block;
-     padding-bottom: 68px;
+     min-height: 100vh;
+     min-height: 100svh;
+     padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
   .shell aside   {
      display: none;
   }
   main   {
-     padding: 14px;
+     padding-top: calc(14px + env(safe-area-inset-top));
+     padding-right: max(14px, env(safe-area-inset-right));
+     padding-bottom: 14px;
+     padding-left: max(14px, env(safe-area-inset-left));
   }
   .content   {
      padding: 18px 0;
@@ -306,7 +313,10 @@ footer   {
      left: 0;
      display: grid;
      grid-template-columns: repeat(4, 1fr);
-     padding: 8px 4px;
+     padding-top: 8px;
+     padding-right: max(4px, env(safe-area-inset-right));
+     padding-bottom: calc(8px + env(safe-area-inset-bottom));
+     padding-left: max(4px, env(safe-area-inset-left));
      border-top: 1px solid var(--line);
      background: #191d20;
   }
