@@ -327,23 +327,48 @@ footer   {
    display: none;
 }
 @media (max-width: 720px)   {
+  html,
+  body {
+     width: 100%;
+     max-width: 100%;
+     overflow-x: clip;
+  }
+  html {
+     scrollbar-width: thin;
+     scrollbar-color: #465256 transparent;
+  }
+  html::-webkit-scrollbar {
+     width: 6px;
+  }
+  html::-webkit-scrollbar-track {
+     background: transparent;
+  }
+  html::-webkit-scrollbar-thumb {
+     border: 1px solid var(--background);
+     border-radius: 999px;
+     background: #465256;
+  }
   .shell   {
      display: block;
      min-height: 100vh;
      min-height: 100svh;
      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+     overflow-x: clip;
   }
   .shell aside   {
      display: none;
   }
   main   {
+     min-width: 0;
      padding-top: calc(14px + env(safe-area-inset-top));
      padding-right: max(14px, env(safe-area-inset-right));
      padding-bottom: 14px;
      padding-left: max(14px, env(safe-area-inset-left));
   }
   .content   {
+     min-width: 0;
      padding: 18px 0;
+     overflow-wrap: anywhere;
   }
   .heading   {
      align-items: flex-start;
@@ -403,6 +428,36 @@ footer   {
   }
   .grid   {
      grid-template-columns: 1fr;
+  }
+  .row {
+     align-items: flex-start;
+     flex-wrap: wrap;
+  }
+  .row > div {
+     min-width: 0;
+     flex: 1 1 180px;
+     overflow-wrap: anywhere;
+  }
+  .row > .button,
+  .row > .badge {
+     flex: 0 0 auto;
+  }
+  .medicine-card {
+     display: flex;
+     flex-wrap: wrap;
+     align-items: flex-start;
+     gap: 12px;
+  }
+  .medicine-card > div {
+     min-width: 0;
+     flex: 1 1 180px;
+     overflow-wrap: anywhere;
+  }
+  .mobile .nav-link {
+     overflow-wrap: normal;
+  }
+  .button {
+     max-width: 100%;
   }
   .stats   {
      gap: 5px;
