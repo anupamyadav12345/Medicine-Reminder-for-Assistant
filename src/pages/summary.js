@@ -1,51 +1,96 @@
-// Builds and shares the weekly schedule summary.
-import {
-  between
+// Builds a seven-day dose report for the caregiver to review or share.
+import { between } from "../services/medicines.js";
+import { status } from "../services/doses.js";
+import { today, time, esc } from "../utils.js";
+import { badge } from "../components/layout.js";
+
+function getWeekRange() {
+  const endDate = today();
+  const firstDay = new Date(endDate + "T12:00:00");
+  firstDay.setDate(firstDay.getDate() - 6);
+  const startDate = new Date(
+    firstDay.getTime() - firstDay.getTimezoneOffset() * 60_000
+  ).toISOString().slice(0, 10);
+
+  return { startDate, endDate };
 }
-from"../services/medicines.js";
-import {
-  status
+
+function getWeeklyDoses() {
+  const { startDate, endDate } = getWeekRange();
+  return between(startDate, endDate).map(dose => ({
+    ...dose,
+    status: status(dose)
+  }));
 }
-from"../services/doses.js";
-import {
-  today,
-  time,
-  esc
+
+function makeShareText(doses, caregiverNote) {
+  const takenCount = doses.filter(dose => dose.status === "taken").length;
+  const missedCount = doses.filter(dose => dose.status === "missed").length;
+  const upcomingCount = doses.filter(dose => dose.status === "upcoming").length;
+  const doseLines = doses.length
+    ? doses.map(dose =>
+      `${dose.date} · ${time(dose.time)} · ${dose.medicineName} — ${dose.status}`
+    ).join("\n")
+    : "No scheduled doses in this period.";
+
+  return [
+    "Medicine schedule summary — last 7 days",
+    `Taken: ${takenCount} | Missed: ${missedCount} | Upcoming: ${upcomingCount}`,
+    "",
+    "Dose list:",
+    doseLines,
+    "",
+    "Caregiver note:",
+    caregiverNote.trim() || "No note added.",
+    "",
+    "Schedule record only. For medical questions, ask a doctor or pharmacist."
+  ].join("\n");
 }
-from"../utils.js";
-import {
-  badge
-}
-from"../components/layout.js";
 
 export function render() {
-  const end=today(),
-  d=new Date(end+"T12:00:00");
-  d.setDate(d.getDate()-6);
-  const start=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),
-  items=between(start,end).map(x=>( {
-    ...x,status:status(x)
-  }));
-  return'<div class="heading"><h1>Weekly summary</h1></div><section class="stats"><div>Taken<strong>'+items.filter(x=>x.status==="taken").length+'</strong></div><div>Missed<strong class="red">'+items.filter(x=>x.status==="missed").length+'</strong></div><div>Upcoming<strong>'+items.filter(x=>x.status==="upcoming").length+'</strong></div></section><section class="panel">'+items.map(x=>'<div class="row"><div>'+esc(x.date)+' Â· '+time(x.time)+' Â· '+esc(x.medicineName)+'</div>'+badge(x.status)+'</div>').join("")+'</section><section class="panel form"><label>Caregiver note<textarea id="note"></textarea></label><button id="share" class="button primary">Share summary</button><p id="msg"></p></section>'
+  const weeklyDoses = getWeeklyDoses();
+  const takenCount = weeklyDoses.filter(dose => dose.status === "taken").length;
+  const missedCount = weeklyDoses.filter(dose => dose.status === "missed").length;
+  const upcomingCount = weeklyDoses.filter(dose => dose.status === "upcoming").length;
+  const doseRows = weeklyDoses.length
+    ? weeklyDoses.map(dose =>
+      '<div class="row"><div>' + esc(dose.date) + ' · ' + time(dose.time) +
+      ' · ' + esc(dose.medicineName) + '</div>' + badge(dose.status) + '</div>'
+    ).join("")
+    : '<p class="muted">No scheduled doses in the last seven days.</p>';
+
+  return '<div class="heading"><h1>Weekly summary</h1></div>' +
+    '<section class="stats"><div>Taken<strong>' + takenCount +
+    '</strong></div><div>Missed<strong class="red">' + missedCount +
+    '</strong></div><div>Upcoming<strong>' + upcomingCount +
+    '</strong></div></section>' +
+    '<section class="panel"><h2>Dose list</h2>' + doseRows + '</section>' +
+    '<section class="panel form"><label for="note">Caregiver note' +
+    '<textarea id="note" placeholder="Add a note to include when you share this summary"></textarea>' +
+    '</label><button id="share" class="button primary">Share summary</button>' +
+    '<p id="msg" class="muted" aria-live="polite"></p></section>';
 }
 
 export function bind(root) {
-  root.querySelector("#share").onclick=async()=> {
-    const text="Medicine schedule summary\n"+root.querySelector("#note").value+"\nSchedule log only; not medical advice.";
+  root.querySelector("#share").onclick = async () => {
+    const caregiverNote = root.querySelector("#note").value;
+    const shareText = makeShareText(getWeeklyDoses(), caregiverNote);
+    const message = root.querySelector("#msg");
+
     try {
-      if(navigator.share)await navigator.share( {
-        title:"Medicine summary",text
-      });
-      else {
-        await navigator.clipboard.writeText(text);
-        root.querySelector("#msg").textContent="Copied to clipboard."
+      if (navigator.share) {
+        await navigator.share({ title: "Medicine summary", text: shareText });
+        message.textContent = "Summary shared.";
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        message.textContent = "Summary copied. You can paste it into a message.";
+      } else {
+        message.textContent = "Sharing is unavailable in this browser.";
       }
-      
+    } catch (error) {
+      message.textContent = error.name === "AbortError"
+        ? "Sharing cancelled."
+        : "Could not share the summary in this browser.";
     }
-    catch {
-      root.querySelector("#msg").textContent="Sharing cancelled or unavailable."
-    }
-    
-  }
-  
+  };
 }

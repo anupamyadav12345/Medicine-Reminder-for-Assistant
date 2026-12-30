@@ -8,21 +8,21 @@ import { today, esc } from "../utils.js";
 
 const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function renderTimeRow(reminderTime, canRemove) {
+function renderTimeRow(reminderTime) {
   const beforeFoodSelected = reminderTime.food === "Before food" ? "selected" : "";
   const afterFoodSelected = reminderTime.food === "After food" ? "selected" : "";
   const unspecifiedSelected = reminderTime.food === "Not specified" ? "selected" : "";
 
   return '<div class="time-row">' +
-    '<label>Reminder time<input name="time" type="time" value="' +
-    esc(reminderTime.time) + '" required></label>' +
+    '<label class="time-entry">Reminder time<span class="time-input-wrap">' +
+    '<input name="time" type="time" value="' + esc(reminderTime.time) + '" required>' +
+    '<button type="button" class="remove-time" aria-label="Remove this reminder time">Remove</button>' +
+    '</span></label>' +
     '<label>Food timing<select name="food">' +
     '<option value="Before food" ' + beforeFoodSelected + '>Before food</option>' +
     '<option value="After food" ' + afterFoodSelected + '>After food</option>' +
     '<option value="Not specified" ' + unspecifiedSelected + '>Not specified</option>' +
-    '</select></label>' +
-    (canRemove ? '<button type="button" class="remove-time" aria-label="Remove this time">×</button>' : "") +
-    '</div>';
+    '</select></label></div>';
 }
 
 function renderWeekdayChoices(selectedDays) {
@@ -44,9 +44,7 @@ export function render(routeParameters) {
     end: ""
   };
 
-  const timeRows = schedule.times.map((reminderTime, rowIndex) =>
-    renderTimeRow(reminderTime, rowIndex > 0)
-  ).join("");
+  const timeRows = schedule.times.map(reminderTime => renderTimeRow(reminderTime)).join("");
 
   return '<div class="heading"><div><small>CAREGIVER SETUP</small>' +
     '<h1>' + (medicineToEdit ? "Edit schedule" : "Add medicine") + '</h1>' +
@@ -82,10 +80,7 @@ export function bind(rootElement, routeParameters) {
   }
 
   rootElement.querySelector("#add-reminder-time").onclick = () => {
-    const newReminderTime = renderTimeRow(
-      { time: "19:00", food: "Not specified" },
-      true
-    );
+    const newReminderTime = renderTimeRow({ time: "19:00", food: "Not specified" });
     timeRowsContainer.insertAdjacentHTML("beforeend", newReminderTime);
     bindRemoveButtons();
   };
@@ -117,6 +112,11 @@ export function bind(rootElement, routeParameters) {
       time: timeRow.querySelector('[name="time"]').value,
       food: timeRow.querySelector('[name="food"]').value
     }));
+    const uniqueReminderTimes = new Set(reminderTimes.map(reminderTime => reminderTime.time));
+    if (uniqueReminderTimes.size !== reminderTimes.length) {
+      errorMessage.textContent = "Each reminder time must be different.";
+      return;
+    }
     const selectedWeekdays = [...formElement.querySelectorAll('[name="day"]:checked')]
       .map(dayCheckbox => Number(dayCheckbox.value));
 

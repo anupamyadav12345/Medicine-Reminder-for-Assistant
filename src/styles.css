@@ -8,6 +8,9 @@
   --teal: #168e78;
   --mint: #47c6a6;
   --red: #ff9a9e;
+  --remove-bg: #532d32;
+  --remove-border: #8d4b52;
+  --remove-text: #f2a3a7;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 *   {
@@ -320,13 +323,55 @@ footer   {
   }
 }
 
+.time-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.time-entry {
+  display: grid;
+  min-width: 0;
+}
+.time-input-wrap {
+  position: relative;
+  display: block;
+}
+.time-input-wrap input {
+  padding-left: 76px;
+}
 .time-row .remove-time {
-  align-self: end;
-  min-height: 42px;
-  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 6px;
+  min-width: 58px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--remove-border);
   border-radius: 8px;
-  background: #292e33;
-  color: var(--text);
-  font-size: 20px;
+  background: var(--remove-bg);
+  color: var(--remove-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
   cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color 120ms ease;
+}
+.time-row .remove-time:hover {
+  background: #69363c;
+}
+.time-row .remove-time:focus-visible {
+  outline: 2px solid var(--remove-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .time-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
