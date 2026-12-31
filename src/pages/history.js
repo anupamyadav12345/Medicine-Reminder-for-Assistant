@@ -5,6 +5,7 @@ import { today, time, esc } from "../utils.js";
 import { badge } from "../components/layout.js";
 
 function getHistoryStartDate() {
+  // Go back six days so the start date and today make a seven-day range.
   const firstDay = new Date(today() + "T12:00:00");
   firstDay.setDate(firstDay.getDate() - 6);
   return new Date(
@@ -13,6 +14,7 @@ function getHistoryStartDate() {
 }
 
 export function render() {
+  // Load the last seven days and show each dose with its current status.
   const historyRows = between(getHistoryStartDate(), today()).reverse();
   const historyContent = historyRows.length
     ? historyRows.map(dose =>

@@ -4,6 +4,7 @@ import { read, write } from "../storage.js";
 const MISSED_AFTER_MILLISECONDS = 60 * 60 * 1000;
 
 export function getDoseStatus(scheduledDose, currentTime = new Date()) {
+  // A saved Taken record wins; otherwise a dose becomes Missed one hour later.
   const savedDose = read().doses.find(dose =>
     dose.medicineId === scheduledDose.medicineId &&
     dose.date === scheduledDose.date &&
@@ -17,6 +18,7 @@ export function getDoseStatus(scheduledDose, currentTime = new Date()) {
 }
 
 export function recordDoseAsTaken(scheduledDose) {
+  // Save Taken once for this medicine, date, and scheduled time.
   const savedData = read();
   const savedDoseIndex = savedData.doses.findIndex(dose =>
     dose.medicineId === scheduledDose.medicineId &&
@@ -34,6 +36,6 @@ export function recordDoseAsTaken(scheduledDose) {
   else savedData.doses[savedDoseIndex] = doseRecord;
   return write(savedData);
 }
-// Compatibility exports used by screen modules.
+// Short names kept for older screen modules that already use these functions.
 export const status = getDoseStatus;
 export const markTaken = recordDoseAsTaken;

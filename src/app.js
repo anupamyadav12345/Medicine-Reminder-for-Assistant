@@ -16,6 +16,7 @@ const pages = {
   "/summary": summary
 };
 
+// Read the current URL, choose its screen, and put that screen inside the shared layout.
 function render() {
   const routeInfo = route();
   const currentPage = pages[routeInfo.path] || home;
@@ -28,6 +29,8 @@ function render() {
   currentPage.bind?.(appRoot, routeInfo.params, refresh);
 }
 
+// Draw the first screen, then redraw it whenever the URL hash changes.
 listen(render);
 render();
+// Keep checking for reminders while this page stays open.
 startReminderChecks();

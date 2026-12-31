@@ -6,14 +6,17 @@ const spokenReminderKey = "caregiver-reminder:voice-enabled";
 const sentDoseKeys = new Set();
 
 export function voiceIsEnabled() {
+  // Check the caregiver's voice setting saved in this browser.
   return localStorage.getItem(spokenReminderKey) === "true";
 }
 
 export function setVoiceEnabled(enabled) {
+  // Save the voice setting as the text "true" or "false".
   localStorage.setItem(spokenReminderKey, String(Boolean(enabled)));
 }
 
 function checkDueReminders() {
+  // Look for doses scheduled in this minute and alert only once for each one.
   const currentTime = new Date();
   for (const scheduledDose of forDate(today())) {
     const scheduledTime = new Date(scheduledDose.date + "T" + scheduledDose.time + ":00");
@@ -37,11 +40,13 @@ function checkDueReminders() {
 }
 
 export function startReminderChecks() {
+  // Check now, then repeat the check every 30 seconds while the page is open.
   checkDueReminders();
   return window.setInterval(checkDueReminders, 30000);
 }
 
 export async function requestNotificationPermission() {
+  // Ask the browser before showing reminder notifications.
   if (!("Notification" in window)) return "This browser does not support notifications.";
   const permission = await Notification.requestPermission();
   return permission === "granted"

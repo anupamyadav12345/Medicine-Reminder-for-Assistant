@@ -9,6 +9,7 @@ import { today, esc } from "../utils.js";
 const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function renderTimeRow(reminderTime) {
+  // Show the saved 24-hour time as an easy-to-edit hour, minute, and AM/PM.
   const savedHour = Number((reminderTime.time || "08:00").split(":")[0]);
   const savedMinute = Number((reminderTime.time || "08:00").split(":")[1]);
   const displayHour = savedHour % 12 || 12;
@@ -45,6 +46,7 @@ function renderWeekdayChoices(selectedDays) {
 }
 
 export function render(routeParameters) {
+  // Use the saved schedule for editing, or start with a blank schedule.
   const medicineId = routeParameters.get("id") || "";
   const medicineToEdit = medicineId ? findMedicine(medicineId) : null;
   const schedule = medicineToEdit || {
@@ -81,6 +83,7 @@ export function render(routeParameters) {
 }
 
 export function bind(rootElement, routeParameters) {
+  // Add click and submit actions after the form appears on the page.
   const timeRowsContainer = rootElement.querySelector("#reminder-time-rows");
   const formElement = rootElement.querySelector("#medicine-form");
 
@@ -126,6 +129,7 @@ export function bind(rootElement, routeParameters) {
 
       if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
 
+      // Store times as HH:mm; adding 12 changes afternoon and evening to 24-hour time.
       const savedHour = (hour % 12) + (period === "PM" ? 12 : 0);
       return {
         time: String(savedHour).padStart(2, "0") + ":" + String(minute).padStart(2, "0"),

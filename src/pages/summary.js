@@ -5,6 +5,7 @@ import { today, time, esc } from "../utils.js";
 import { badge } from "../components/layout.js";
 
 function getWeekRange() {
+  // Return the start and end dates for the latest seven calendar days.
   const endDate = today();
   const firstDay = new Date(endDate + "T12:00:00");
   firstDay.setDate(firstDay.getDate() - 6);
@@ -16,6 +17,7 @@ function getWeekRange() {
 }
 
 function getWeeklyDoses() {
+  // Add the current Taken, Missed, or Upcoming status to each dose.
   const { startDate, endDate } = getWeekRange();
   return between(startDate, endDate).map(dose => ({
     ...dose,
@@ -24,6 +26,7 @@ function getWeeklyDoses() {
 }
 
 function makeShareText(doses, caregiverNote) {
+  // Build plain text that can be sent through the phone share sheet.
   const takenCount = doses.filter(dose => dose.status === "taken").length;
   const missedCount = doses.filter(dose => dose.status === "missed").length;
   const upcomingCount = doses.filter(dose => dose.status === "upcoming").length;
@@ -48,6 +51,7 @@ function makeShareText(doses, caregiverNote) {
 }
 
 export function render() {
+  // Show weekly totals, the dose list, and a note field for the caregiver.
   const weeklyDoses = getWeeklyDoses();
   const takenCount = weeklyDoses.filter(dose => dose.status === "taken").length;
   const missedCount = weeklyDoses.filter(dose => dose.status === "missed").length;
@@ -72,6 +76,7 @@ export function render() {
 }
 
 export function bind(root) {
+  // Share the report, or copy it when this browser has no share sheet.
   root.querySelector("#share").onclick = async () => {
     const caregiverNote = root.querySelector("#note").value;
     const shareText = makeShareText(getWeeklyDoses(), caregiverNote);

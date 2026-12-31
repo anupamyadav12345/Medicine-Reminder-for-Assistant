@@ -14,6 +14,7 @@ const icons = {
 };
 
 function navigationLink(tab, current) {
+  // Build one navigation link and mark it when its screen is open.
   const isCurrent = tab.path === current;
   const currentPage = isCurrent ? ' aria-current="page"' : "";
 
@@ -24,6 +25,7 @@ function navigationLink(tab, current) {
 }
 
 export function layout(content, current) {
+  // Reuse the same sidebar, phone navigation, and safety note on every screen.
   const links = tabs.map(tab => navigationLink(tab, current)).join("");
 
   return `<div class="shell">
@@ -44,4 +46,5 @@ export function layout(content, current) {
   </div>`;
 }
 
+// Turn a saved dose status into a small label for the history screen.
 export const badge = status => `<span class="badge ${status}">${status === "taken" ? "✓ Taken" : status === "missed" ? "! Missed" : "• Upcoming"}</span>`;

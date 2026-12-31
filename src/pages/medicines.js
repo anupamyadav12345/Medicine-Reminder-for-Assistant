@@ -5,6 +5,7 @@ import { esc, time } from "../utils.js";
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export function render() {
+  // Turn each saved schedule into a card with its times, days, and edit link.
   const medicineCards = listMedicines().map(medicine =>
     '<section class="panel medicine-card"><div><h2>' + esc(medicine.name) +
     '</h2><p>' + medicine.times.map(reminderTime =>

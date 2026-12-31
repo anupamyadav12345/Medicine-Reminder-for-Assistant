@@ -4,6 +4,7 @@ import { voiceIsEnabled, setVoiceEnabled, requestNotificationPermission } from "
 import { today, time, esc } from "../utils.js";
 
 export function render() {
+  // Prepare today's doses and build the Home screen from their current status.
   const todaysDoses = forDate(today()).map(scheduledDose => ({
     ...scheduledDose, status: status(scheduledDose)
   }));
@@ -38,6 +39,7 @@ export function render() {
 }
 
 export function bind(root, routeParams, refreshScreen) {
+  // Connect the buttons after the screen HTML has been placed on the page.
   root.querySelectorAll("[data-taken]").forEach(button => button.onclick = () => {
     const [medicineId, dateString, timeString] = button.dataset.taken.split("|");
     markTaken({ medicineId, date: dateString, time: timeString });

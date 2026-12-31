@@ -2,16 +2,19 @@
 import { read, write } from "../storage.js";
 
 export function listMedicines() {
+  // Read saved schedules and show them in name order.
   return read().medicines.sort((firstMedicine, secondMedicine) =>
     firstMedicine.name.localeCompare(secondMedicine.name)
   );
 }
 
 export function findMedicine(medicineId) {
+  // Find one schedule by its ID, or return null if it is missing.
   return listMedicines().find(medicine => medicine.id === medicineId) || null;
 }
 
 export function hasDuplicateName(medicineName, currentMedicineId = "") {
+  // Compare lowercase names so capitalization does not hide a duplicate.
   const normalizedName = medicineName.trim().toLowerCase();
   return listMedicines().some(medicine =>
     medicine.id !== currentMedicineId &&
@@ -20,6 +23,7 @@ export function hasDuplicateName(medicineName, currentMedicineId = "") {
 }
 
 export function saveMedicineSchedule(scheduleInput, currentMedicineId = "") {
+  // Check required details, then add a new schedule or update an existing one.
   if (!scheduleInput.name.trim()) return { ok: false, message: "Enter a medicine name." };
   if (!scheduleInput.times.length || !scheduleInput.days.length) {
     return { ok: false, message: "Add a time and choose at least one day." };
@@ -37,6 +41,7 @@ export function saveMedicineSchedule(scheduleInput, currentMedicineId = "") {
 }
 
 export function getScheduleForDate(dateString) {
+  // Make a list of dose times that apply on this date and weekday.
   const weekdayNumber = new Date(dateString + "T12:00:00").getDay();
   return listMedicines().flatMap(medicine => {
     const beforeStart = medicine.start && dateString < medicine.start;
@@ -53,6 +58,7 @@ export function getScheduleForDate(dateString) {
 }
 
 export function getSchedulesBetween(startDate, endDate) {
+  // Build one combined list by checking every date in the requested range.
   const scheduledDoses = [];
   const currentDate = new Date(startDate + "T12:00:00");
   const lastDate = new Date(endDate + "T12:00:00");
@@ -64,7 +70,7 @@ export function getSchedulesBetween(startDate, endDate) {
   }
   return scheduledDoses;
 }
-// Compatibility exports used by screen modules.
+// Short names kept for older screen modules that already use these functions.
 export const get = findMedicine;
 export const save = saveMedicineSchedule;
 export const duplicate = hasDuplicateName;
