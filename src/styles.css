@@ -476,22 +476,29 @@ footer   {
   min-width: 0;
 }
 .time-input-wrap {
-  position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(40px, 1fr) auto minmax(40px, 1fr) minmax(58px, 0.9fr) auto;
+  align-items: center;
+  gap: 6px;
 }
 .time-input-wrap input {
-  padding-left: 76px;
+  min-width: 0;
+  padding-right: 7px;
+  padding-left: 7px;
+  text-align: center;
+}
+.time-input-wrap select {
+  min-width: 0;
+  padding-right: 7px;
+  padding-left: 7px;
+}
+.time-separator {
+  color: var(--muted);
+  font-weight: 700;
 }
 .time-row .remove-time {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 6px;
-  min-width: 58px;
-  min-height: 32px;
-  padding: 0 8px;
+  min-height: 42px;
+  padding: 7px 9px;
   border: 1px solid var(--remove-border);
   border-radius: 8px;
   background: var(--remove-bg);
@@ -500,7 +507,6 @@ footer   {
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
-  transform: translateY(-50%);
   transition: background-color 120ms ease;
 }
 .time-row .remove-time:hover {

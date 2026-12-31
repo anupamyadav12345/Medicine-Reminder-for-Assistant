@@ -9,13 +9,24 @@ import { today, esc } from "../utils.js";
 const weekdayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function renderTimeRow(reminderTime) {
+  const savedHour = Number((reminderTime.time || "08:00").split(":")[0]);
+  const savedMinute = Number((reminderTime.time || "08:00").split(":")[1]);
+  const displayHour = savedHour % 12 || 12;
+  const displayPeriod = savedHour >= 12 ? "PM" : "AM";
   const beforeFoodSelected = reminderTime.food === "Before food" ? "selected" : "";
   const afterFoodSelected = reminderTime.food === "After food" ? "selected" : "";
   const unspecifiedSelected = reminderTime.food === "Not specified" ? "selected" : "";
 
   return '<div class="time-row">' +
     '<label class="time-entry">Reminder time<span class="time-input-wrap">' +
-    '<input name="time" type="time" value="' + esc(reminderTime.time) + '" required>' +
+    '<input name="hour" type="number" min="1" max="12" inputmode="numeric" ' +
+    'aria-label="Hour" value="' + displayHour + '" required>' +
+    '<span class="time-separator" aria-hidden="true">:</span>' +
+    '<input name="minute" type="number" min="0" max="59" inputmode="numeric" ' +
+    'aria-label="Minute" value="' + String(savedMinute).padStart(2, "0") + '" required>' +
+    '<select name="period" aria-label="AM or PM"><option ' +
+    (displayPeriod === "AM" ? "selected" : "") + '>AM</option><option ' +
+    (displayPeriod === "PM" ? "selected" : "") + '>PM</option></select>' +
     '<button type="button" class="remove-time" aria-label="Remove this reminder time">Remove</button>' +
     '</span></label>' +
     '<label>Food timing<select name="food">' +
@@ -108,10 +119,23 @@ export function bind(rootElement, routeParameters) {
       return;
     }
 
-    const reminderTimes = [...timeRowsContainer.querySelectorAll(".time-row")].map(timeRow => ({
-      time: timeRow.querySelector('[name="time"]').value,
-      food: timeRow.querySelector('[name="food"]').value
-    }));
+    const reminderTimes = [...timeRowsContainer.querySelectorAll(".time-row")].map(timeRow => {
+      const hour = Number(timeRow.querySelector('[name="hour"]').value);
+      const minute = Number(timeRow.querySelector('[name="minute"]').value);
+      const period = timeRow.querySelector('[name="period"]').value;
+
+      if (hour < 1 || hour > 12 || minute < 0 || minute > 59) return null;
+
+      const savedHour = (hour % 12) + (period === "PM" ? 12 : 0);
+      return {
+        time: String(savedHour).padStart(2, "0") + ":" + String(minute).padStart(2, "0"),
+        food: timeRow.querySelector('[name="food"]').value
+      };
+    });
+    if (reminderTimes.some(reminderTime => reminderTime === null)) {
+      errorMessage.textContent = "Enter an hour from 1 to 12 and minutes from 00 to 59.";
+      return;
+    }
     const uniqueReminderTimes = new Set(reminderTimes.map(reminderTime => reminderTime.time));
     if (uniqueReminderTimes.size !== reminderTimes.length) {
       errorMessage.textContent = "Each reminder time must be different.";
