@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620" role="img" aria-labelledby="title desc">
+  <title id="title">How the Caregiver Medicine Reminder works</title>
+  <desc id="desc">The caregiver uses app screens in a phone browser. JavaScript handles navigation and dose actions and reads or writes local storage on the same device. If enabled, reminders can use browser notifications and voice while the app is open.</desc>
+  <rect width="1100" height="620" rx="24" fill="#f4f6f7"/>
+  <text x="55" y="68" fill="#172126" font-family="Arial, sans-serif" font-size="30" font-weight="700">How the app works</text>
+  <text x="55" y="102" fill="#4b5a60" font-family="Arial, sans-serif" font-size="17">A caregiver enters the prescribed schedule. The app keeps it on this device.</text>
+
+  <g font-family="Arial, sans-serif">
+    <rect x="55" y="165" width="205" height="172" rx="18" fill="#ffffff" stroke="#7d8b91" stroke-width="2"/>
+    <circle cx="88" cy="198" r="20" fill="#137d6a"/><text x="82" y="205" fill="#fff" font-size="18" font-weight="700">1</text>
+    <text x="118" y="204" fill="#172126" font-size="19" font-weight="700">Caregiver</text>
+    <text x="78" y="249" fill="#34434a" font-size="16">Sets medicine name,</text>
+    <text x="78" y="274" fill="#34434a" font-size="16">time, food timing</text>
+    <text x="78" y="299" fill="#34434a" font-size="16">and days</text>
+
+    <rect x="315" y="165" width="225" height="172" rx="18" fill="#ffffff" stroke="#7d8b91" stroke-width="2"/>
+    <circle cx="348" cy="198" r="20" fill="#137d6a"/><text x="342" y="205" fill="#fff" font-size="18" font-weight="700">2</text>
+    <text x="378" y="204" fill="#172126" font-size="19" font-weight="700">Phone app screens</text>
+    <text x="338" y="249" fill="#34434a" font-size="16">Home · Medicines</text>
+    <text x="338" y="274" fill="#34434a" font-size="16">History · Summary</text>
+    <text x="338" y="299" fill="#34434a" font-size="16">Large, simple actions</text>
+
+    <rect x="595" y="165" width="225" height="172" rx="18" fill="#ffffff" stroke="#7d8b91" stroke-width="2"/>
+    <circle cx="628" cy="198" r="20" fill="#137d6a"/><text x="622" y="205" fill="#fff" font-size="18" font-weight="700">3</text>
+    <text x="658" y="204" fill="#172126" font-size="19" font-weight="700">App logic</text>
+    <text x="618" y="249" fill="#34434a" font-size="16">Moves between screens</text>
+    <text x="618" y="274" fill="#34434a" font-size="16">Records taken / missed</text>
+    <text x="618" y="299" fill="#34434a" font-size="16">Builds weekly summary</text>
+
+    <rect x="875" y="165" width="170" height="172" rx="18" fill="#e5f3ef" stroke="#137d6a" stroke-width="2"/>
+    <circle cx="908" cy="198" r="20" fill="#137d6a"/><text x="902" y="205" fill="#fff" font-size="18" font-weight="700">4</text>
+    <text x="938" y="204" fill="#172126" font-size="19" font-weight="700">Device storage</text>
+    <text x="896" y="249" fill="#34434a" font-size="16">localStorage</text>
+    <text x="896" y="274" fill="#34434a" font-size="16">Keeps schedules</text>
+    <text x="896" y="299" fill="#34434a" font-size="16">on this browser</text>
+
+    <path d="M260 251 H305" stroke="#137d6a" stroke-width="4"/><path d="M296 241 L312 251 L296 261" fill="none" stroke="#137d6a" stroke-width="4"/>
+    <path d="M540 251 H585" stroke="#137d6a" stroke-width="4"/><path d="M576 241 L592 251 L576 261" fill="none" stroke="#137d6a" stroke-width="4"/>
+    <path d="M820 241 H865" stroke="#137d6a" stroke-width="4"/><path d="M856 231 L872 241 L856 251" fill="none" stroke="#137d6a" stroke-width="4"/>
+    <path d="M875 264 H830" stroke="#137d6a" stroke-width="3" stroke-dasharray="8 7"/><path d="M839 254 L823 264 L839 274" fill="none" stroke="#137d6a" stroke-width="3"/>
+
+    <rect x="315" y="390" width="505" height="125" rx="18" fill="#fff8e9" stroke="#c89635" stroke-width="2"/>
+    <text x="345" y="430" fill="#172126" font-size="20" font-weight="700">Optional phone reminders</text>
+    <text x="345" y="465" fill="#34434a" font-size="16">Browser notification and spoken prompt, if enabled</text>
+    <text x="345" y="491" fill="#34434a" font-size="16">Reminder checks work only while the app is open</text>
+    <path d="M707 337 V379" stroke="#c89635" stroke-width="4"/><path d="M697 370 L707 386 L717 370" fill="none" stroke="#c89635" stroke-width="4"/>
+
+    <text x="55" y="572" fill="#4b5a60" font-size="16">The app has no backend. Data does not sync automatically to another device.</text>
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="0 0 1200 610" role="img" aria-labelledby="title desc">
+  <title id="title">Stage 3 test journey</title>
+  <desc id="desc">A fictional medicine schedule was added, marked taken, verified after reload, then another overdue fictional dose was verified as missed in history and summary.</desc>
+  <rect width="1200" height="610" rx="24" fill="#171a1d"/>
+  <text x="56" y="68" fill="#f4f5f6" font-family="Arial, sans-serif" font-size="30" font-weight="700">Stage 3 test journey</text>
+  <text x="56" y="106" fill="#b7bec4" font-family="Arial, sans-serif" font-size="17">Isolated browser session · fictional demo medicines · 30 Dec 2026</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="56" y="150" width="500" height="126" rx="18" fill="#24282c" stroke="#4a535a" stroke-width="2"/>
+    <circle cx="94" cy="190" r="20" fill="#147f6b"/><text x="88" y="197" fill="white" font-size="18" font-weight="700">1</text>
+    <text x="128" y="190" fill="#f4f5f6" font-size="20" font-weight="700">Add fictional schedule</text>
+    <text x="128" y="225" fill="#c4cbd0" font-size="16">“Demo medicine” · 11:50 PM · After food</text>
+    <text x="128" y="252" fill="#c4cbd0" font-size="16">Schedule appears in Home and Medicines</text>
+
+    <rect x="644" y="150" width="500" height="126" rx="18" fill="#24282c" stroke="#4a535a" stroke-width="2"/>
+    <circle cx="682" cy="190" r="20" fill="#147f6b"/><text x="676" y="197" fill="white" font-size="18" font-weight="700">2</text>
+    <text x="716" y="190" fill="#f4f5f6" font-size="20" font-weight="700">Record “Taken”</text>
+    <text x="716" y="225" fill="#c4cbd0" font-size="16">Tap Mark as taken on Home</text>
+    <text x="716" y="252" fill="#c4cbd0" font-size="16">Reload page · Taken state remains saved</text>
+
+    <path d="M556 213 H634" stroke="#41b6a0" stroke-width="4"/><path d="M625 203 L641 213 L625 223" fill="none" stroke="#41b6a0" stroke-width="4"/>
+
+    <rect x="56" y="344" width="500" height="126" rx="18" fill="#24282c" stroke="#4a535a" stroke-width="2"/>
+    <circle cx="94" cy="384" r="20" fill="#8b6424"/><text x="88" y="391" fill="white" font-size="18" font-weight="700">3</text>
+    <text x="128" y="384" fill="#f4f5f6" font-size="20" font-weight="700">Check overdue dose</text>
+    <text x="128" y="419" fill="#c4cbd0" font-size="16">“Demo missed” · 8:00 AM · left unmarked</text>
+    <text x="128" y="446" fill="#c4cbd0" font-size="16">After 60 minutes, status shows Missed</text>
+
+    <rect x="644" y="344" width="500" height="126" rx="18" fill="#24282c" stroke="#4a535a" stroke-width="2"/>
+    <circle cx="682" cy="384" r="20" fill="#147f6b"/><text x="676" y="391" fill="white" font-size="18" font-weight="700">4</text>
+    <text x="716" y="384" fill="#f4f5f6" font-size="20" font-weight="700">Review history and summary</text>
+    <text x="716" y="419" fill="#c4cbd0" font-size="16">History lists both demo doses</text>
+    <text x="716" y="446" fill="#c4cbd0" font-size="16">Weekly totals: 1 Taken · 1 Missed · 0 Upcoming</text>
+
+    <path d="M556 407 H634" stroke="#41b6a0" stroke-width="4"/><path d="M625 397 L641 407 L625 417" fill="none" stroke="#41b6a0" stroke-width="4"/>
+  </g>
+  <text x="56" y="542" fill="#f0c879" font-family="Arial, sans-serif" font-size="16">Safety: status tracking only — follow the prescribed schedule and ask a doctor or pharmacist about changes.</text>
+</svg>
